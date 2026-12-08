@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Freelance Tax Calculator 2026 — Quarterly Estimates &amp; Real Hourly Rate | SoloLedger</title>
+<meta name="description" content="Free 2026 calculator for US freelancers and 1099 contractors: what to set aside for quarterly taxes, your safe-harbor payment, and what you really earn per hour after taxes and unbilled time. No signup.">
+<meta property="og:title" content="What you really earn per hour — and what you owe the IRS (2026)">
+<meta property="og:description" content="Two free calculators for US freelancers: real hourly rate and 2026 quarterly estimated tax with safe harbor. No signup, runs in your browser.">
+<meta property="og:type" content="website">
+<meta name="color-scheme" content="light">
+<style>
+  :root{
+    --ink:#12161a; --ink-2:#404a52; --ink-3:#6b7780;
+    --paper:#faf8f4; --card:#ffffff; --line:#e3ded4; --line-2:#efeae0;
+    --green:#0b6b45; --green-2:#0e8a58; --green-soft:#e8f3ed;
+    --amber:#a9541a; --amber-soft:#fdf1e5;
+    --radius:16px; --shadow:0 1px 2px rgba(18,22,26,.04),0 12px 32px -18px rgba(18,22,26,.28);
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    font-size:16px; line-height:1.55; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1120px; margin:0 auto; padding:0 20px}
+  a{color:var(--green); text-underline-offset:3px}
+  h1,h2,h3{line-height:1.15; letter-spacing:-.02em; margin:0}
+  .eyebrow{font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-3); font-weight:700}
+
+  /* header */
+  header.site{border-bottom:1px solid var(--line); background:#faf8f4; position:relative; z-index:20}
+  .site-inner{display:flex; align-items:center; justify-content:space-between; height:62px}
+  .brand{display:flex; align-items:center; gap:10px; font-weight:800; letter-spacing:-.02em; font-size:17px; text-decoration:none; color:var(--ink)}
+  .brand .dot{width:22px;height:22px;border-radius:7px;background:var(--green);position:relative;display:inline-block}
+  .brand .dot::after{content:"";position:absolute;inset:6px 6px auto 6px;height:2px;background:#fff;border-radius:2px;box-shadow:0 4px 0 #fff,0 8px 0 rgba(255,255,255,.65)}
+  .pill{font-size:12.5px;font-weight:650;color:var(--green);background:var(--green-soft);border:1px solid #cfe6da;padding:6px 11px;border-radius:999px;white-space:nowrap}
+
+  /* hero */
+  .hero{padding:56px 0 28px; max-width:820px}
+  .hero h1{font-size:clamp(30px,5.2vw,50px); font-weight:800; margin:14px 0 16px}
+  .hero h1 em{font-style:normal; color:var(--green); border-bottom:4px solid #bcdccc}
+  .hero p.lede{font-size:clamp(16px,2.1vw,19px); color:var(--ink-2); margin:0 0 18px; max-width:680px}
+  .badges{display:flex; flex-wrap:wrap; gap:8px 18px; font-size:13.5px; color:var(--ink-3); font-weight:600}
+  .badges span::before{content:"✓"; color:var(--green); margin-right:6px; font-weight:800}
+
+  /* calculator */
+  .calc{background:var(--card); border:1px solid var(--line); border-radius:22px; box-shadow:var(--shadow); overflow:hidden; margin-bottom:22px}
+  .tabs{display:flex; gap:4px; padding:10px; background:#f4f1ea; border-bottom:1px solid var(--line)}
+  .tab{flex:1; appearance:none; border:0; background:transparent; padding:12px 10px; border-radius:12px; font:inherit; font-size:14.5px; font-weight:700; color:var(--ink-3); cursor:pointer; transition:background .15s,color .15s}
+  .tab:hover{color:var(--ink)}
+  .tab[aria-selected="true"]{background:#fff; color:var(--ink); box-shadow:0 1px 2px rgba(0,0,0,.06)}
+  .tab .num{display:inline-flex;width:19px;height:19px;border-radius:50%;background:var(--green-soft);color:var(--green);font-size:11.5px;align-items:center;justify-content:center;margin-right:7px;font-weight:800}
+  .tab[aria-selected="true"] .num{background:var(--green);color:#fff}
+
+  .panel{display:none; padding:26px 26px 30px}
+  .panel.is-active{display:block}
+  .grid{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.05fr); gap:32px; align-items:start}
+  @media (max-width:860px){ .grid{grid-template-columns:1fr; gap:24px} .panel{padding:20px 18px 24px} }
+
+  fieldset{border:0; margin:0; padding:0}
+  legend{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);font-weight:800;margin-bottom:12px}
+  .field{margin-bottom:14px}
+  .field label{display:block; font-size:13.5px; font-weight:650; margin-bottom:5px; color:var(--ink-2)}
+  .field .hint{display:block; font-size:12px; color:var(--ink-3); font-weight:500; margin-top:3px; line-height:1.4}
+  .inputrow{position:relative; display:flex; align-items:center}
+  .inputrow .pre,.inputrow .post{position:absolute; font-size:14px; color:var(--ink-3); font-weight:600; pointer-events:none}
+  .inputrow .pre{left:12px}
+  .inputrow .post{right:12px}
+  input[type=number], select{
+    width:100%; appearance:none; font:inherit; font-size:15.5px; font-weight:600; color:var(--ink);
+    background:#fbfaf7; border:1px solid var(--line); border-radius:10px; padding:11px 12px; transition:border-color .15s, box-shadow .15s, background .15s;
+  }
+  input[type=number]{font-variant-numeric:tabular-nums}
+  .inputrow.has-pre input{padding-left:26px}
+  .inputrow.has-post input{padding-right:40px}
+  input[type=number]:focus, select:focus{outline:0; border-color:var(--green-2); background:#fff; box-shadow:0 0 0 3px rgba(14,138,88,.14)}
+  select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8'><path fill='%236b7780' d='M6 8 0 0h12z'/></svg>"); background-repeat:no-repeat; background-position:right 13px center; padding-right:34px}
+  .two{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  @media (max-width:420px){ .two{grid-template-columns:1fr} }
+
+  /* results */
+  .results{background:#fbfaf7; border:1px solid var(--line-2); border-radius:16px; padding:22px}
+  .results .kicker{font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--ink-3); font-weight:800}
+  .big{font-size:clamp(38px,7vw,54px); font-weight:800; letter-spacing:-.035em; font-variant-numeric:tabular-nums; line-height:1.05; margin:6px 0 2px}
+  .big small{font-size:.42em; font-weight:700; color:var(--ink-3); letter-spacing:0}
+  .sub{font-size:14.5px; color:var(--ink-2); margin:0 0 16px}
+  .delta{display:inline-block; font-size:13px; font-weight:750; color:var(--amber); background:var(--amber-soft); border:1px solid #f3dcc6; padding:5px 10px; border-radius:999px; margin-bottom:16px}
+  .bar{display:flex; height:12px; border-radius:99px; overflow:hidden; margin:2px 0 8px; background:#eee9df}
+  .bar span{display:block; height:100%}
+  .bar .b1{background:var(--green-2)} .bar .b2{background:#e0b25f} .bar .b3{background:#c9c1b2}
+  .legend{display:flex; gap:14px; flex-wrap:wrap; font-size:12px; color:var(--ink-3); font-weight:650; margin-bottom:18px}
+  .legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
+  .rows{border-top:1px solid var(--line-2)}
+  .row{display:flex; justify-content:space-between; gap:14px; padding:9px 0; border-bottom:1px solid var(--line-2); font-size:14.5px}
+  .row .lbl{color:var(--ink-2)}
+  .row .val{font-variant-numeric:tabular-nums; font-weight:700}
+  .row.total{border-bottom:0; padding-top:12px; font-size:16px}
+  .row.total .lbl{font-weight:750; color:var(--ink)}
+  .row .val.neg{color:var(--amber)}
+  .note{font-size:12.5px; color:var(--ink-3); line-height:1.5; margin:14px 0 0}
+  .note strong{color:var(--ink-2)}
+  .callout{margin-top:16px; padding:13px 14px; border-radius:12px; background:var(--green-soft); border:1px solid #cfe6da; font-size:13.5px; color:#0a4d33}
+  .callout b{font-weight:800}
+  .callout.amber{background:var(--amber-soft); border-color:#f3dcc6; color:#7a3c11}
+
+  .btn{appearance:none; border:0; font:inherit; font-weight:750; font-size:14px; padding:11px 16px; border-radius:11px; cursor:pointer; background:var(--ink); color:#fff; text-decoration:none; display:inline-block; text-align:center}
+  .btn:hover{background:#000}
+  .btn-ghost{background:transparent; color:var(--green); border:1px solid #cfe6da; font-weight:700; font-size:13px; padding:9px 13px}
+  .btn-ghost:hover{background:var(--green-soft)}
+  .btn-block{display:block; width:100%}
+  .actions{display:flex; flex-wrap:wrap; gap:10px; margin-top:16px}
+
+  details.how{margin-top:26px; border-top:1px solid var(--line-2); padding-top:16px}
+  details.how summary{cursor:pointer; font-size:13.5px; font-weight:700; color:var(--ink-2)}
+  details.how .body{font-size:13.5px; color:var(--ink-2); padding-top:12px}
+  details.how ol{padding-left:20px; margin:8px 0}
+  details.how li{margin-bottom:6px}
+  code{font-family:var(--mono); font-size:12.5px; background:#f1ede5; padding:1.5px 5px; border-radius:5px}
+
+  table.q{width:100%; border-collapse:collapse; font-size:13px; margin-top:6px}
+  table.q th,table.q td{text-align:right; padding:8px 6px; border-bottom:1px solid var(--line-2)}
+  table.q th:first-child,table.q td:first-child{text-align:left}
+  table.q th{font-size:11.5px; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-3)}
+  table.q tr.next td{background:var(--green-soft); font-weight:750}
+  table.q td.num{font-variant-numeric:tabular-nums}
+
+  /* upsell */
+  .upsell{background:#101a15; color:#f3f6f4; border-radius:22px; padding:36px; margin:34px 0 10px; display:grid; grid-template-columns:1.15fr .85fr; gap:34px; align-items:center}
+  @media (max-width:860px){ .upsell{grid-template-columns:1fr; padding:26px 20px; gap:22px} }
+  .upsell .eyebrow{color:#8fbfa8}
+  .upsell h2{font-size:clamp(23px,3.4vw,32px); margin:10px 0 12px; font-weight:800}
+  .upsell p{color:#c8d5cd; margin:0 0 16px; font-size:15px}
+  .upsell ul{list-style:none; padding:0; margin:0 0 22px; display:grid; gap:8px}
+  .upsell li{font-size:14px; color:#dce6e0; display:flex; gap:9px; align-items:flex-start}
+  .upsell li::before{content:"→"; color:#7fbf9f; font-weight:800; flex:none}
+  .price{display:flex; align-items:baseline; gap:10px; margin-bottom:14px}
+  .price .amt{font-size:36px; font-weight:800; letter-spacing:-.03em}
+  .price .per{font-size:13.5px; color:#9fb3a8}
+  .upsell .btn{background:#fff; color:#101a15; font-size:15px; padding:14px 18px}
+  .upsell .btn:hover{background:#e9f2ec}
+  .upsell .fine{font-size:12px; color:#8b9a92; margin:10px 0 0}
+  .shot{border-radius:14px; overflow:hidden; border:1px solid #2a3a31; background:#1a2620}
+  .shot img{display:block; width:100%; height:auto}
+
+  footer.site{border-top:1px solid var(--line); margin-top:30px; padding:26px 0 40px; font-size:12.5px; color:var(--ink-3)}
+  footer.site p{margin:0 0 8px; max-width:820px}
+  footer.site .frow{display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-top:14px}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  @media print{ header.site,.upsell,.actions,details.how{display:none} .calc{box-shadow:none} }
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap site-inner">
+    <a class="brand" href="#top"><span class="dot" aria-hidden="true"></span>SoloLedger</a>
+    <span class="pill">2026 federal rates · updated Dec 2026</span>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap">
+    <section class="hero">
+      <div class="eyebrow">Free tools for people who work for themselves</div>
+      <h1>Your $75 an hour is really <em>$30</em> an hour. And the IRS wants a cut of it.</h1>
+      <p class="lede">Two calculators for US freelancers and 1099 contractors: what you actually take home per hour, and what to send the IRS each quarter. No signup, no email, nothing leaves your browser.</p>
+      <div class="badges">
+        <span>2026 IRS numbers built in</span>
+        <span>Works on your phone</span>
+        <span>No account</span>
+      </div>
+    </section>
+
+    <div class="calc" role="region" aria-label="Freelance calculators">
+      <div class="tabs" role="tablist" aria-label="Calculators">
+        <button class="tab" role="tab" id="tab-rate" aria-controls="panel-rate" aria-selected="true"><span class="num">1</span>Real hourly rate</button>
+        <button class="tab" role="tab" id="tab-tax" aria-controls="panel-tax" aria-selected="false"><span class="num">2</span>Quarterly tax &amp; set-aside</button>
+      </div>
+
+      <!-- ============ TAB 1 ============ -->
+      <div class="panel is-active" id="panel-rate" role="tabpanel" aria-labelledby="tab-rate">
+        <div class="grid">
+          <form id="rate-form" autocomplete="off">
+            <fieldset>
+              <legend>How you work</legend>
+              <div class="field">
+                <label for="rate">Your hourly rate</label>
+                <div class="inputrow has-pre"><span class="pre">$</span><input id="rate" type="number" min="0" step="1" inputmode="decimal" value="75"></div>
+              </div>
+              <div class="two">
+                <div class="field">
+                  <label for="billable">Billable hours / week</label>
+                  <input id="billable" type="number" min="0" max="168" step="1" inputmode="numeric" value="25">
+                  <span class="hint">Work a client pays for</span>
+                </div>
+                <div class="field">
+                  <label for="admin">Unbilled hours / week</label>
+                  <input id="admin" type="number" min="0" max="168" step="1" inputmode="numeric" value="15">
+                  <span class="hint">Admin, email, sales, learning</span>
+                </div>
+              </div>
+              <div class="field">
+                <label for="weeks">Weeks you actually work per year</label>
+                <input id="weeks" type="number" min="1" max="52" step="1" inputmode="numeric" value="48">
+                <span class="hint">Vacation, sick days and holidays off: 48 is realistic, 52 is a fiction</span>
+              </div>
+            </fieldset>
+            <fieldset style="margin-top:20px">
+              <legend>What comes out</legend>
+              <div class="field">
+                <label for="expenses">Business expenses per year</label>
+                <div class="inputrow has-pre"><span class="pre">$</span><input id="expenses" type="number" min="0" step="100" inputmode="decimal" value="9600"></div>
+                <span class="hint">Software, insurance, home office, mileage, accountant</span>
+              </div>
+              <div class="field">
+                <label for="setaside">Tax set-aside rate</label>
+                <div class="inputrow has-post"><input id="setaside" type="number" min="0" max="60" step="0.5" inputmode="decimal" value="28"><span class="post">%</span></div>
+                <span class="hint">Federal + state. Rule of thumb is 25–30%; tab 2 calculates yours.</span>
+              </div>
+              <button type="button" class="btn-ghost" id="sync-tax">Use the rate from the tax calculator →</button>
+            </fieldset>
+            <fieldset style="margin-top:20px">
+              <legend>Target</legend>
+              <div class="field">
+                <label for="target">Take-home per hour you want</label>
+                <div class="inputrow has-pre"><span class="pre">$</span><input id="target" type="number" min="0" step="1" inputmode="decimal" value="50"></div>
+                <span class="hint">What an hour of your work should actually put in your pocket</span>
+              </div>
+            </fieldset>
+            <div class="actions">
+              <button type="button" class="btn-ghost" id="reset-rate">Reset</button>
+            </div>
+          </form>
+
+          <div class="results" aria-live="polite" id="rate-out">
+            <div class="kicker">Your real hourly rate</div>
+            <div class="big" id="r-real">$0</div>
+            <p class="sub" id="r-sub">after expenses, taxes and the hours nobody pays for</p>
+            <div class="delta" id="r-delta">—</div>
+            <div class="bar" aria-hidden="true">
+              <span class="b1" id="bar-take" style="width:40%"></span><span class="b2" id="bar-tax" style="width:20%"></span><span class="b3" id="bar-exp" style="width:10%"></span>
+            </div>
+            <div class="legend"><span><i class="b1" style="background:#0e8a58"></i>Take-home</span><span><i style="background:#e0b25f"></i>Taxes</span><span><i style="background:#c9c1b2"></i>Expenses</span></div>
+            <div class="rows">
+              <div class="row"><span class="lbl">Invoiced per year</span><span class="val" id="r-rev">$0</span></div>
+              <div class="row"><span class="lbl">Business expenses</span><span class="val neg" id="r-exp">−$0</span></div>
+              <div class="row"><span class="lbl">Taxes set aside</span><span class="val neg" id="r-tax">−$0</span></div>
+              <div class="row total"><span class="lbl">What you keep</span><span class="val" id="r-net">$0</span></div>
+              <div class="row"><span class="lbl">Hours worked per week</span><span class="val" id="r-hours">0</span></div>
+              <div class="row"><span class="lbl">One billable hour costs you</span><span class="val" id="r-cost">0.0 hours</span></div>
+            </div>
+            <div class="callout" id="r-rate-needed">—</div>
+            <p class="note">Every billable hour you sell carries the unbilled hours behind it. Raising your rate is the only lever that moves all three numbers at once.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ TAB 2 ============ -->
+      <div class="panel" id="panel-tax" role="tabpanel" aria-labelledby="tab-tax">
+        <div class="grid">
+          <form id="tax-form" autocomplete="off">
+            <fieldset>
+              <legend>Your year</legend>
+              <div class="two">
+                <div class="field">
+                  <label for="revenue">Business revenue (2026)</label>
+                  <div class="inputrow has-pre"><span class="pre">$</span><input id="revenue" type="number" min="0" step="1000" inputmode="decimal" value="110000"></div>
+                </div>
+                <div class="field">
+                  <label for="bexp">Business expenses</label>
+                  <div class="inputrow has-pre"><span class="pre">$</span><input id="bexp" type="number" min="0" step="1000" inputmode="decimal" value="20000"></div>
+                </div>
+              </div>
+              <div class="field">
+                <label for="status">Filing status</label>
+                <select id="status">
+                  <option value="single" selected>Single</option>
+                  <option value="mfj">Married filing jointly</option>
+                  <option value="hoh">Head of household</option>
+                  <option value="mfs">Married filing separately</option>
+                </select>
+              </div>
+              <div class="two">
+                <div class="field">
+                  <label for="other">Other income (W-2, spouse)</label>
+                  <div class="inputrow has-pre"><span class="pre">$</span><input id="other" type="number" min="0" step="1000" inputmode="decimal" value="0"></div>
+                </div>
+                <div class="field">
+                  <label for="state">State income tax rate</label>
+                  <div class="inputrow has-post"><input id="state" type="number" min="0" max="15" step="0.1" inputmode="decimal" value="5"><span class="post">%</span></div>
+                  <span class="hint">Effective rate. 0% in TX, FL, NV, WA, TN, SD, WY</span>
+                </div>
+              </div>
+              <div class="field">
+                <label for="retire">Retirement contribution (deductible)</label>
+                <div class="inputrow has-pre"><span class="pre">$</span><input id="retire" type="number" min="0" step="500" inputmode="decimal" value="0"></div>
+                <span class="hint">SEP-IRA or Solo 401(k). The workbook works out your limit.</span>
+              </div>
+            </fieldset>
+
+            <fieldset style="margin-top:20px">
+              <legend>Already paid</legend>
+              <div class="two">
+                <div class="field">
+                  <label for="withheld">Federal tax withheld (W-2)</label>
+                  <div class="inputrow has-pre"><span class="pre">$</span><input id="withheld" type="number" min="0" step="100" inputmode="decimal" value="0"></div>
+                </div>
+                <div class="field">
+                  <label for="paid">Estimated payments made</label>
+                  <div class="inputrow has-pre"><span class="pre">$</span><input id="paid" type="number" min="0" step="100" inputmode="decimal" value="0"></div>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset style="margin-top:20px">
+              <legend>Last year (for the safe harbor)</legend>
+              <div class="two">
+                <div class="field">
+                  <label for="priorTax">2025 total tax (Form 1040, line 24)</label>
+                  <div class="inputrow has-pre"><span class="pre">$</span><input id="priorTax" type="number" min="0" step="100" inputmode="decimal" value="15000"></div>
+                </div>
+                <div class="field">
+                  <label for="priorAgi">2025 AGI (line 11)</label>
+                  <div class="inputrow has-pre"><span class="pre">$</span><input id="priorAgi" type="number" min="0" step="1000" inputmode="decimal" value="120000"></div>
+                  <span class="hint">Over $150,000 → the 110% test applies</span>
+                </div>
+              </div>
+            </fieldset>
+            <div class="actions">
+              <button type="button" class="btn-ghost" id="reset-tax">Reset</button>
+              <button type="button" class="btn-ghost" id="to-rate">See what that pays per hour →</button>
+            </div>
+          </form>
+
+          <div class="results" aria-live="polite" id="tax-out">
+            <div class="kicker">Set aside this much of every payment</div>
+            <div class="big" id="t-pct">0%</div>
+            <p class="sub" id="t-pct-sub">of every invoice, the moment it lands</p>
+            <div class="rows">
+              <div class="row"><span class="lbl">Net profit</span><span class="val" id="t-profit">$0</span></div>
+              <div class="row"><span class="lbl">Self-employment tax (15.3%)</span><span class="val" id="t-se">$0</span></div>
+              <div class="row"><span class="lbl">Federal income tax</span><span class="val" id="t-fed">$0</span></div>
+              <div class="row"><span class="lbl">State income tax</span><span class="val" id="t-state">$0</span></div>
+              <div class="row total"><span class="lbl">Total tax for 2026</span><span class="val" id="t-total">$0</span></div>
+              <div class="row"><span class="lbl">Effective rate on profit</span><span class="val" id="t-eff">0%</span></div>
+            </div>
+            <div class="callout" id="t-next">—</div>
+            <div class="callout amber" id="t-sh">—</div>
+            <table class="q" aria-label="2026 estimated tax periods">
+              <thead><tr><th>Period</th><th>Covers</th><th>Due</th><th>Even split</th></tr></thead>
+              <tbody id="q-rows"></tbody>
+            </table>
+            <p class="note" id="t-note"></p>
+          </div>
+        </div>
+
+        <details class="how">
+          <summary>How this is calculated (and what it does not do)</summary>
+          <div class="body">
+            <ol>
+              <li><strong>Self-employment tax</strong> = 15.3% of 92.35% of net profit: 12.4% Social Security up to the 2026 wage base of $184,500 (shared with any W-2 wages), plus 2.9% Medicare, plus 0.9% Additional Medicare above $200,000 single / $250,000 joint. Nothing is owed below $400 of net earnings.</li>
+              <li><strong>Federal income tax</strong> = 2026 brackets from IRS Revenue Procedure 2025-32, applied to taxable income: net profit + other income − half of SE tax − retirement − standard deduction ($16,100 single, $32,200 joint, $24,150 head of household) − the QBI deduction.</li>
+              <li><strong>QBI deduction</strong> = 20% of qualified business income, capped at 20% of taxable income before it. Below the 2026 threshold ($201,750 single / $403,500 joint) no wage limitation applies. Above it, the real limitation can reduce this and this page only approximates it.</li>
+              <li><strong>Safe harbor</strong> = pay the smaller of 90% of this year's tax or 100% of last year's (110% if last year's AGI was over $150,000). Split across the four IRS periods, which are <em>not</em> even quarters: Jan 1–Mar 31, Apr 1–May 31, Jun 1–Aug 31, Sep 1–Dec 31.</li>
+              <li><strong>Not included</strong>: state credits and deductions (you enter one effective rate), itemized deductions, credits such as the Child Tax Credit, the earned income tax credit, other business entities, and the annualized-income method on Form 2210. This is an estimate for planning, not tax advice.</li>
+            </ol>
+            <p style="margin:10px 0 0">Sources: IRS Rev. Proc. 2025-32 (2026 brackets, standard deduction, §199A thresholds), Form 1040-ES (2026), SSA 2026 wage base, IR-2026-29 (2026 mileage). Verify with your accountant before filing.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- ============ UPSELL ============ -->
+    <section class="upsell" aria-label="2026 Solopreneur Money Pack">
+      <div>
+        <div class="eyebrow">The next step</div>
+        <h2>Your estimate is step one. The workbook is what keeps you out of trouble.</h2>
+        <p>This page tells you what you owe this quarter. The <strong>2026 Solopreneur Money Pack</strong> is the file that tracks it all year: every invoice, every expense, every mile, and the payment due on January 15.</p>
+        <ul>
+          <li><strong>Quarterly Tax sheet</strong> — the four real IRS periods, SE tax, QBI, safe harbor, and what to send each time</li>
+          <li><strong>Set-aside tracker</strong> — move the right amount the day a client pays</li>
+          <li><strong>Income &amp; expense logs</strong> — every category already mapped to Schedule C</li>
+          <li><strong>Invoice &amp; A/R aging</strong> — see who is late before it hurts</li>
+          <li><strong>Mileage log</strong> — 2026's mid-year rate change (72.5¢ → 76¢) handled automatically</li>
+          <li><strong>Retirement planner</strong> — SEP-IRA vs Solo 401(k), and the tax you save</li>
+          <li><strong>Dashboard + 8-page quickstart PDF</strong> — 15 minutes a month, no accounting degree</li>
+        </ul>
+        <div class="price"><span class="amt">$29</span><span class="per">one-time · Excel &amp; Google Sheets · PDF guide</span></div>
+        <a class="btn btn-block" id="pack-cta" href="https://sololedger.gumroad.com/l/solopreneur-money-pack" target="_blank" rel="noopener">Get the 2026 Solopreneur Money Pack →</a>
+        <p class="fine">Instant download. Personal and commercial use for one business. Not tax advice.</p>
+      </div>
+      <div class="shot">
+        <img src="img/pack-preview.png" width="800" height="450" loading="lazy" alt="Preview of the 2026 Solopreneur Money Pack workbook: quarterly tax sheet with four IRS periods, safe harbor and payment due">
+      </div>
+    </section>
+  </div>
+
+  <footer class="site">
+    <div class="wrap">
+      <p><strong>Not tax, legal, or investment advice.</strong> SoloLedger builds estimating tools from published IRS material. Your situation may involve rules this page does not model — a spouse's withholding, credits, a state with its own brackets, an S-corp election. Use the numbers to plan, and confirm them with a CPA before you pay or file.</p>
+      <p>Calculations run entirely in your browser. No account, no tracking, no data sent anywhere. Nothing you type is stored except in this browser, so you can come back to it.</p>
+      <div class="frow">
+        <span>© 2026 SoloLedger</span>
+        <span>2026 tax year · IRS Rev. Proc. 2025-32 · Form 1040-ES</span>
+      </div>
+    </div>
+  </footer>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- 2026 federal parameters (IRS Rev. Proc. 2025-32, Form 1040-ES 2026) ---------- */
+  var BRACKETS = {
+    single: { lo:[0,12400,50400,105700,201775,256225,640600], rt:[0.10,0.12,0.22,0.24,0.32,0.35,0.37] },
+    mfj:    { lo:[0,24800,100800,211400,403550,512450,768700], rt:[0.10,0.12,0.22,0.24,0.32,0.35,0.37] },
+    hoh:    { lo:[0,17700,67450,105700,201750,256200,640600], rt:[0.10,0.12,0.22,0.24,0.32,0.35,0.37] },
+    mfs:    { lo:[0,12400,50400,105700,201775,256225,384350], rt:[0.10,0.12,0.22,0.24,0.32,0.35,0.37] }
+  };
+  var STD_DED = { single:16100, mfj:32200, hoh:24150, mfs:16100 };
+  var QBI_THRESHOLD = { single:201750, mfj:403500, hoh:201750, mfs:201775 };
+  var SS_WAGE_BASE = 184500;
+  var ADDL_MEDICARE = { single:200000, mfj:250000, hoh:200000, mfs:125000 };
+
+  /* 2026 estimated tax periods — the real ones, not even quarters */
+  var PERIODS = [
+    { name:"Q1", covers:"Jan 1 – Mar 31",   due:"Apr 15, 2026" },
+    { name:"Q2", covers:"Apr 1 – May 31",   due:"Jun 15, 2026" },
+    { name:"Q3", covers:"Jun 1 – Aug 31",   due:"Sep 15, 2026" },
+    { name:"Q4", covers:"Sep 1 – Dec 31",   due:"Jan 15, 2027" }
+  ];
+  var DUE_DATES = [new Date(2026, 3, 15), new Date(2026, 5, 15), new Date(2026, 8, 15), new Date(2027, 0, 15)];
+  function nextPeriodIndex(now) {
+    for (var i = 0; i < DUE_DATES.length; i++) { if (DUE_DATES[i] >= now) return i; }
+    return 3;
+  }
+
+  var $ = function (id) { return document.getElementById(id); };
+  var usd = function (n, d) {
+    d = (d === undefined) ? 0 : d;
+    if (!isFinite(n)) n = 0;
+    return "$" + n.toLocaleString("en-US", { minimumFractionDigits:d, maximumFractionDigits:d });
+  };
+  var usdS = function (n) { return (n < 0 ? "−" : "") + usd(Math.abs(n)); };
+  var pct = function (n, d) {
+    d = (d === undefined) ? 0 : d;
+    if (!isFinite(n)) n = 0;
+    return (n * 100).toFixed(d) + "%";
+  };
+  var num = function (id, fallback) {
+    var v = parseFloat(($(id).value || "").replace(/,/g, ""));
+    return isFinite(v) ? v : fallback;
+  };
+
+  /* ---------- tax engine ---------- */
+  function bracketTax(taxable, status) {
+    var b = BRACKETS[status] || BRACKETS.single, tax = 0, i;
+    for (i = b.lo.length - 1; i >= 0; i--) {
+      if (taxable > b.lo[i]) { tax = b.rt[i] * (taxable - b.lo[i]); break; }
+    }
+    // add the tax of every bracket fully below
+    for (var j = 0; j < i; j++) {
+      tax += b.rt[j] * (b.lo[j + 1] - b.lo[j]);
+    }
+    return Math.max(0, tax);
+  }
+
+  function computeTax(inp) {
+    var profit = Math.max(0, inp.revenue - inp.expenses);
+    var wages = Math.max(0, inp.other);
+    var netSE = profit * 0.9235;
+    var seTax = 0, ss = 0, med = 0, addl = 0;
+    if (netSE >= 400) {
+      ss = 0.124 * Math.min(netSE, Math.max(0, SS_WAGE_BASE - wages));
+      med = 0.029 * netSE;
+      addl = 0.009 * Math.max(0, netSE + wages - (ADDL_MEDICARE[inp.status] || 200000));
+      seTax = ss + med + addl;
+    }
+    var halfSE = seTax / 2;
+    var agi = profit + wages - halfSE - inp.retire;
+    var stdDed = STD_DED[inp.status] || STD_DED.single;
+    var taxablePre = Math.max(0, agi - stdDed);
+
+    var qbiBase = Math.max(0, profit - halfSE - inp.retire);
+    var qbi = 0;
+    if (qbiBase >= 1000 && inp.qbi) {
+      qbi = Math.min(0.2 * qbiBase, 0.2 * taxablePre);
+      if (qbi > 0) qbi = Math.max(qbi, Math.min(400, taxablePre)); // OBBBA 2026 minimum deduction
+    }
+    var taxable = Math.max(0, taxablePre - qbi);
+    var fed = bracketTax(taxable, inp.status);
+    var state = Math.max(0, (profit - inp.retire)) * inp.stateRate;
+    var total = seTax + fed + state;
+
+    var mult = (inp.priorAgi > 150000) ? 1.10 : 1.00;
+    var harborPrior = inp.priorTax > 0 ? mult * inp.priorTax : Infinity;
+    var required = Math.min(0.9 * total, harborPrior);
+    var requiredFromYou = Math.max(0, required - inp.withheld);
+    var stillToPay = Math.max(0, requiredFromYou - inp.paid);
+
+    return {
+      profit: profit, netSE: netSE, ss: ss, med: med, addl: addl, seTax: seTax, halfSE: halfSE,
+      agi: agi, stdDed: stdDed, taxablePre: taxablePre, qbiBase: qbiBase, qbi: qbi, taxable: taxable,
+      fed: fed, state: state, total: total, required: required, requiredFromYou: requiredFromYou,
+      stillToPay: stillToPay, balanceDue: Math.max(0, total - inp.withheld - inp.paid),
+      priorTax: inp.priorTax, priorAgi: inp.priorAgi,
+      setAside: inp.revenue > 0 ? total / inp.revenue : 0,
+      effective: profit > 0 ? total / profit : 0,
+      overQbiThreshold: taxablePre > (QBI_THRESHOLD[inp.status] || 201750)
+    };
+  }
+
+  /* ---------- persist ---------- */
+  var FIELDS = ["rate","billable","admin","weeks","expenses","setaside","target",
+                "revenue","bexp","status","other","state","retire","withheld","paid","priorTax","priorAgi"];
+  function save() {
+    try {
+      var o = {};
+      FIELDS.forEach(function (id) { o[id] = $(id).value; });
+      localStorage.setItem("sololedger.v1", JSON.stringify(o));
+    } catch (e) { /* private mode */ }
+  }
+  function restore() {
+    try {
+      var raw = localStorage.getItem("sololedger.v1");
+      if (!raw) return;
+      var o = JSON.parse(raw);
+      FIELDS.forEach(function (id) { if (o[id] !== undefined && o[id] !== "") $(id).value = o[id]; });
+    } catch (e) { /* ignore */ }
+  }
+
+  /* ---------- real hourly rate ---------- */
+  function renderRate() {
+    var rate = num("rate", 0), billable = num("billable", 0), admin = num("admin", 0),
+        weeks = Math.min(52, Math.max(1, num("weeks", 48))), exp = num("expenses", 0),
+        sa = Math.min(0.95, Math.max(0, num("setaside", 28) / 100)), target = num("target", 0);
+
+    var revenue = rate * billable * weeks;
+    var taxes = Math.max(0, revenue - exp) * sa;
+    var net = revenue - exp - taxes;
+    var totalHours = (billable + admin) * weeks;
+    var real = totalHours > 0 ? net / totalHours : 0;
+    var gap = rate > 0 ? (1 - real / rate) : 0;
+    var perBillable = billable > 0 ? (billable + admin) / billable : 0;
+
+    $("r-real").textContent = usd(real);
+    $("r-sub").textContent = target > 0
+      ? "your after-tax, after-unbilled-time rate — you want " + usd(target)
+      : "after expenses, taxes and the hours nobody pays for";
+    $("r-delta").textContent = rate > 0 && real > 0
+      ? "You quote " + usd(rate) + ". You keep " + usd(real) + " — " + pct(gap, 0) + " less."
+      : "Enter your rate to see the gap.";
+    $("r-rev").textContent = usd(revenue);
+    $("r-exp").textContent = "−" + usd(exp);
+    $("r-tax").textContent = "−" + usd(taxes);
+    $("r-net").textContent = usd(net);
+    $("r-hours").textContent = (billable + admin) + " (" + billable + " billable)";
+    $("r-cost").textContent = perBillable.toFixed(1) + " hours";
+
+    var gross = Math.max(revenue, 1);
+    $("bar-take").style.width = Math.max(0, Math.min(100, net / gross * 100)) + "%";
+    $("bar-tax").style.width = Math.max(0, Math.min(100, taxes / gross * 100)) + "%";
+    $("bar-exp").style.width = Math.max(0, Math.min(100, exp / gross * 100)) + "%";
+
+    if (billable > 0 && weeks > 0 && sa < 1) {
+      var neededGross = (target * totalHours) / (1 - sa) + exp;
+      var needed = neededGross / (billable * weeks);
+      $("r-rate-needed").innerHTML = "To actually keep <b>" + usd(target) + " an hour</b>, you need to charge <b>" +
+        usd(Math.ceil(needed)) + "/hr</b> — " + (needed > rate ? usd(Math.ceil(needed - rate)) + " more than today." : "you are already there.");
+    } else {
+      $("r-rate-needed").textContent = "Enter billable hours, weeks and a target to see the rate you need.";
+    }
+  }
+
+  /* ---------- quarterly tax ---------- */
+  function renderTax() {
+    var inp = {
+      revenue: num("revenue", 0), expenses: num("bexp", 0), other: num("other", 0),
+      status: $("status").value, stateRate: Math.max(0, num("state", 0) / 100),
+      retire: num("retire", 0), withheld: num("withheld", 0), paid: num("paid", 0),
+      priorTax: num("priorTax", 0), priorAgi: num("priorAgi", 0), qbi: true
+    };
+    var r = computeTax(inp);
+
+    $("t-pct").textContent = pct(r.setAside, r.setAside * 100 > 99 ? 0 : 1);
+    $("t-pct-sub").textContent = "of every invoice — about " + usd(r.setAside * 1000) + " on a $1,000 payment";
+    $("t-profit").textContent = usd(r.profit);
+    $("t-se").textContent = usd(r.seTax);
+    $("t-fed").textContent = usd(r.fed);
+    $("t-state").textContent = usd(r.state);
+    $("t-total").textContent = usd(r.total);
+    $("t-eff").textContent = pct(r.effective, 1);
+
+    var now = new Date();
+    var k = nextPeriodIndex(now);
+    var due = DUE_DATES[k];
+    var days = Math.max(0, Math.round((due - now) / 86400000));
+    var nextAmount = Math.max(0, r.requiredFromYou * ((k + 1) / 4) - inp.paid);
+    var dueLabel = PERIODS[k].due;
+    $("t-next").innerHTML = r.total <= 0
+      ? "<b>No quarterly payment needed</b> on this profit."
+      : "<b>Next payment: " + usd(nextAmount) + "</b> by <b>" + dueLabel + "</b> (" + days +
+        " days away), for " + PERIODS[k].covers + ". That keeps you inside the safe harbor.";
+
+    $("t-sh").innerHTML = r.priorTax > 0
+      ? "Safe harbor: pay at least <b>" + usd(r.required) + "</b> for the year (" +
+        (inp.priorAgi > 150000 ? "110%" : "100%") + " of last year's " + usd(inp.priorTax) + " or 90% of this year's, whichever is less) and the IRS cannot charge an underpayment penalty, even if you owe more in April."
+      : "No prior-year tax entered, so the target is <b>90% of this year's tax: " + usd(r.required) + "</b>. Paying that across the four periods avoids the underpayment penalty.";
+
+    var split = r.requiredFromYou / 4;
+    var rows = "";
+    PERIODS.forEach(function (p, i) {
+      var isNext = (i === k);
+      rows += "<tr" + (isNext ? ' class="next"' : "") + "><td>" + p.name + "</td><td>" + p.covers +
+        "</td><td>" + p.due + "</td><td class='num'>" + usd(split) + "</td></tr>";
+    });
+    $("q-rows").innerHTML = rows;
+
+    var notes = [];
+    if (r.overQbiThreshold) notes.push("Your taxable income is above the 2026 QBI threshold, where the W-2 wage limitation starts to reduce the 20% deduction. This page uses the simple 20%; the workbook and your CPA have the full rule.");
+    if (r.addl > 0) notes.push("Includes " + usd(r.addl) + " of Additional Medicare Tax on income above the threshold.");
+    if (inp.retire > 0) notes.push("Retirement contributions reduce income tax but not self-employment tax.");
+    notes.push("Even split shown for the four periods. If your income is lumpy, the annualized-income method (Form 2210) can lower the early payments.");
+    $("t-note").innerHTML = notes.join(" ");
+  }
+
+  /* ---------- tabs ---------- */
+  var tabs = [$("tab-rate"), $("tab-tax")], panels = [$("panel-rate"), $("panel-tax")];
+  function selectTab(i) {
+    tabs.forEach(function (t, k) {
+      t.setAttribute("aria-selected", k === i ? "true" : "false");
+      panels[k].classList.toggle("is-active", k === i);
+    });
+    if (i === 1) renderTax(); else renderRate();
+  }
+  tabs.forEach(function (t, i) { t.addEventListener("click", function () { selectTab(i); }); });
+  tabs.forEach(function (t, i) {
+    t.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); selectTab(i === 0 ? 1 : 0); tabs[i === 0 ? 1 : 0].focus(); }
+    });
+  });
+
+  /* ---------- wiring ---------- */
+  var FORM_FIELDS = ["rate","billable","admin","weeks","expenses","setaside","target"];
+  FORM_FIELDS.forEach(function (id) { $(id).addEventListener("input", function () { renderRate(); save(); }); });
+  ["revenue","bexp","status","other","state","retire","withheld","paid","priorTax","priorAgi"].forEach(function (id) {
+    $(id).addEventListener("input", function () { renderTax(); save(); });
+    $(id).addEventListener("change", function () { renderTax(); save(); });
+  });
+
+  $("sync-tax").addEventListener("click", function () {
+    var r = computeTax({
+      revenue: num("revenue",0), expenses: num("bexp",0), other: num("other",0), status: $("status").value,
+      stateRate: Math.max(0, num("state",0)/100), retire: num("retire",0), withheld: num("withheld",0),
+      paid: num("paid",0), priorTax: num("priorTax",0), priorAgi: num("priorAgi",0), qbi: true
+    });
+    var v = Math.max(0, Math.min(60, Math.round(r.setAside * 1000) / 10));
+    $("setaside").value = v;
+    renderRate(); save();
+    selectTab(0);
+  });
+  $("to-rate").addEventListener("click", function () {
+    var rev = num("revenue", 0), billable = num("billable", 1);
+    if (rev > 0 && billable > 0) {
+      var approxRate = rev / (billable * Math.max(1, num("weeks", 48)));
+      $("rate").value = Math.round(approxRate);
+    }
+    // carry the calculated set-aside so tab 1 is not a guess
+    var r = computeTax({
+      revenue: rev, expenses: num("bexp",0), other: num("other",0), status: $("status").value,
+      stateRate: Math.max(0, num("state",0)/100), retire: num("retire",0), withheld: num("withheld",0),
+      paid: num("paid",0), priorTax: num("priorTax",0), priorAgi: num("priorAgi",0), qbi: true
+    });
+    if (r.setAside > 0) $("setaside").value = Math.max(0, Math.min(60, Math.round(r.setAside * 1000) / 10));
+    renderRate(); save();
+    selectTab(0);
+  });
+
+  $("reset-rate").addEventListener("click", function () {
+    var d = { rate:75, billable:25, admin:15, weeks:48, expenses:9600, setaside:28, target:50 };
+    Object.keys(d).forEach(function (k) { $(k).value = d[k]; });
+    renderRate(); save();
+  });
+  $("reset-tax").addEventListener("click", function () {
+    var d = { revenue:110000, bexp:20000, status:"single", other:0, state:5, retire:0, withheld:0, paid:0, priorTax:15000, priorAgi:120000 };
+    Object.keys(d).forEach(function (k) { $(k).value = d[k]; });
+    renderTax(); save();
+  });
+
+  restore();
+  renderRate();
+  renderTax();
+})();
+</script>
+</body>
+</html>
